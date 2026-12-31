@@ -41,11 +41,23 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 .toast{z-index:40}
 @media(max-width:850px){.menu-btn{display:inline-block}nav{display:none}.hero{min-height:570px;background-position:60% center}.categories{grid-template-columns:repeat(2,1fr)}.category{height:240px}.product-grid{grid-template-columns:repeat(2,1fr)}.product-photo{height:230px}.look-grid{grid-template-columns:1fr;gap:25px}.look-image{height:390px}.editorial-card{min-height:270px}}
 @media(max-width:480px){.nav{padding:13px 16px}.logo{font-size:18px}.hero-inner{padding:65px 20px}.hero h1{font-size:45px}.hero p{font-size:12px}.section-head{align-items:start;flex-direction:column}.categories{gap:8px}.category{height:190px}.category span{font-size:16px;right:12px}.product-grid{gap:9px}.product-photo{height:190px}.product-info h3{font-size:12px}.look-image{height:320px}.editorial-grid{grid-template-columns:1fr}.editorial-card{min-height:280px}section{padding:65px 16px}}
+
+.categories{grid-template-columns:repeat(3,1fr)}.category{height:220px;background:linear-gradient(135deg,#2b2418,#141414)}
+.product a{display:block}.add{display:block;text-align:center}
+#page{display:none;min-height:70vh;padding:35px 16px}#page h2{margin:24px 0}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px}.detail h1{margin:0;font-size:24px}.detail-price{color:var(--gold);font-size:18px;margin-top:8px}.desc{color:var(--muted);line-height:2;white-space:pre-line}
+.main-photo img{width:100%;display:block;cursor:zoom-in}.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.thumbs img{width:70px;height:90px;object-fit:cover;cursor:pointer}
+.detail label{display:block;margin-top:12px;font-size:12px}.detail select{width:100%;padding:10px;font:inherit;font-size:16px;background:#202020;color:#fff;border:1px solid #39342a;margin-top:4px}
+.chart{overflow-x:auto}.chart table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}.chart td{border:1px solid #39342a;padding:8px}.chart tr:first-child{color:var(--gold)}
+.zoom{position:fixed;inset:0;z-index:50;background:#000;display:none}.zoom.open{display:block}#zoom-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}#zoom-img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zoom-bar{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px}
+@media(max-width:850px){.detail{grid-template-columns:1fr}.category{height:150px}}
+@media(max-width:480px){.category{height:125px}.category span{font-size:13px;right:8px;left:6px;bottom:10px}}
 </style>
 </head>
 <body>
 <div class="topline"></div>
-<div class="testbar">سایت در حالت آزمایشی است؛ لطفاً هیچ مبلغی واریز نکنید.</div>
+<div class="testbar" id="testbar">سایت در حالت آزمایشی است؛ لطفاً هیچ مبلغی واریز نکنید.</div>
 <header><div class="nav">
   <a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a>
   <nav><a href="#home">خانه</a><a href="#categories">دسته‌بندی</a><a href="#new">محصولات جدید</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></nav>
@@ -55,6 +67,8 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <div class="searchbar" id="searchbar"><input id="q" type="search" placeholder="جستجوی محصول..."></div>
 </header>
 <main>
+<div id="page"></div>
+<div id="home-view">
 <section class="hero" id="home"><div class="hero-inner">
   <div class="eyebrow">THE NEW STANDARD OF STYLE</div>
   <h1>استایل تو،<br><span>امضای توست.</span></h1>
@@ -64,23 +78,12 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 
 <section id="categories"><div class="wrap reveal">
   <div class="section-head"><div><div class="kicker">EXPLORE THE COLLECTION</div><h2>دنیای پوشاک NEXORMODE</h2></div><p>برای هر حال‌وهوا و هر انتخاب، مجموعه‌ای متفاوت را کشف کن.</p></div>
-  <div class="categories">
-    <a class="category" href="#new"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80"><span>تیشرت<small>01 / T-SHIRTS</small></span></a>
-    <a class="category" href="#new"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80"><span>هودی و دورس<small>02 / HOODIES</small></span></a>
-    <a class="category" href="#new"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=80"><span>شلوار و جین<small>03 / DENIM</small></span></a>
-    <a class="category" href="#new"><img src="https://images.unsplash.com/photo-1520975958225-1f61d3b6b5b4?auto=format&fit=crop&w=700&q=80"><span>جکت و کاپشن<small>04 / OUTERWEAR</small></span></a>
-  </div>
+  <div class="categories" id="cats"></div>
 </div></section>
 
 <section class="products" id="new"><div class="wrap reveal">
   <div class="section-head"><div><div class="kicker">JUST ARRIVED</div><h2>تازه‌رسیده‌ها</h2></div><a class="textlink" href="#categories">مشاهده همه محصولات ←</a></div>
-  <div class="filters"><button class="filter active" data-filter="all">همه</button><button class="filter" data-filter="top">بالاپوش</button><button class="filter" data-filter="bottom">شلوار</button><button class="filter" data-filter="outer">جکت و کاپشن</button></div>
-  <div class="product-grid">
-    <article class="product" data-type="outer"><span class="tag">NEW</span><div class="product-photo"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=80"></div><div class="product-info"><h3>جکت چرمی مینیمال</h3><div class="product-meta"><span>کالکشن ویژه</span><span class="price">۳,۸۹۰,۰۰۰ تومان</span></div><button class="add" onclick="addCart(this)">افزودن به سبد</button></div></article>
-    <article class="product" data-type="top"><div class="product-photo"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80"></div><div class="product-info"><h3>هودی روزمره پریمیوم</h3><div class="product-meta"><span>رنگ‌بندی متنوع</span><span class="price">۱,۴۹۰,۰۰۰ تومان</span></div><button class="add" onclick="addCart(this)">افزودن به سبد</button></div></article>
-    <article class="product" data-type="bottom"><div class="product-photo"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=80"></div><div class="product-info"><h3>شلوار جین راسته</h3><div class="product-meta"><span>فیت روز</span><span class="price">۱,۷۹۰,۰۰۰ تومان</span></div><button class="add" onclick="addCart(this)">افزودن به سبد</button></div></article>
-    <article class="product" data-type="top"><span class="tag">SELECTED</span><div class="product-photo"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80"></div><div class="product-info"><h3>تیشرت Essential</h3><div class="product-meta"><span>بیسیک منتخب</span><span class="price">۸۹۰,۰۰۰ تومان</span></div><button class="add" onclick="addCart(this)">افزودن به سبد</button></div></article>
-  </div>
+  <div class="product-grid" id="home-grid"></div>
 </div></section>
 
 <section class="look" id="looks"><div class="wrap look-grid reveal"><div class="look-image"></div><div class="look-copy"><div class="kicker">THE COMPLETE LOOK / 001</div><h2>یک انتخاب کامل.<br><span style="color:var(--gold)">یک استایل متمایز.</span></h2><p>ترکیب‌های پیشنهادی NEXORMODE برای زمانی که می‌خواهی همه جزئیات استایلت هماهنگ باشند. هر آیتم را جداگانه بررسی کن یا کل ست را با هم انتخاب کن.</p><div class="look-pieces"><span>جکت منتخب</span><b>+</b><span>شلوار جین</span><b>+</b><span>تیشرت</span></div><button class="goldbtn" onclick="notify('بخش ست‌های پیشنهادی در نسخه نمایشی است')">مشاهده ست پیشنهادی ←</button></div></div></section>
@@ -90,8 +93,9 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
   <a class="editorial-card" href="#new"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1000&q=80"><div><span>NEW PERSPECTIVE</span><h3>انتخاب‌های تازه</h3><small>کشف محصولات ←</small></div></a>
 </div></div></section>
 <section class="newsletter"><div class="wrap"><div class="kicker">STAY IN THE LOOP</div><h2>از تازه‌ترین‌ها باخبر شو</h2><p>برای اطلاع از کالکشن‌ها و محصولات جدید، ایمیلت را ثبت کن.</p><form onsubmit="event.preventDefault();notify('این قابلیت در نسخه آزمایشی نمایشی است')"><input type="email" placeholder="ایمیل شما" required><button>ثبت</button></form></div></section>
+</div>
 </main>
-<footer><div class="footer-inner"><a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a><div class="footer-links"><a href="#home">خانه</a><a href="#categories">محصولات</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div><p>© 2027 NEXORMODE — نسخه نمایشی طراحی</p></div></footer>
+<footer><div class="footer-inner"><a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a><div class="footer-links"><a href="#home">خانه</a><a href="#categories">محصولات</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div><p>© 2027 NEXORMODE</p></div></footer>
 <div class="drawer" id="drawer"><div class="panel">
 <div class="panel-head"><b>سبد خرید</b><button class="iconbtn" onclick="closeCart()" aria-label="بستن">✕</button></div>
 <div id="items"></div>
@@ -108,60 +112,15 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <label class="opt off"><input type="radio" name="pay" disabled> درگاه پرداخت آنلاین (به‌زودی)</label>
 <label class="opt off"><input type="radio" name="pay" disabled> پرداخت اقساطی (به‌زودی)</label>
 <label class="opt off"><input type="radio" name="pay" disabled> کیف پول (به‌زودی)</label>
-<div class="cardbox">شماره کارت (آزمایشی، واریز نکنید)<b id="card"></b><span id="owner"></span><button type="button" class="ghost" onclick="copyText(CONFIG.card,'شماره کارت کپی شد')">کپی شماره کارت</button></div>
+<div class="cardbox"><span id="card-label">شماره کارت</span><b id="card"></b><span id="owner"></span><button type="button" class="ghost" onclick="copyText(DATA.settings.card,'شماره کارت کپی شد')">کپی شماره کارت</button></div>
 <label>کد پیگیری واریز<input name="ref" inputmode="numeric" required></label>
 <label>کد تخفیف (به‌زودی)<input disabled></label>
 <div class="sum"><span>جمع کالا</span><span id="sub"></span></div><div class="sum"><span>هزینه ارسال</span><span id="shipcost"></span></div><div class="sum total"><span>مبلغ قابل پرداخت</span><span id="total"></span></div>
 <button class="goldbtn wide">ثبت سفارش در واتساپ</button>
 <button type="button" class="ghost" onclick="if($('order').reportValidity()&&cart.length)copyText(orderText(),'متن سفارش کپی شد')">کپی متن سفارش</button>
 </form></div></div>
+<div class="zoom" id="zoom"><div id="zoom-stage"><img id="zoom-img" alt=""></div><div class="zoom-bar"><button class="iconbtn" onclick="setZoom(z*1.4)">＋</button><button class="iconbtn" onclick="setZoom(z/1.4)">－</button><button class="iconbtn" onclick="closeZoom()">✕ بستن</button></div></div>
 <div class="toast" id="toast"></div>
-<script>
-// تنظیمات آزمایشی: قبل از فروش واقعی همین‌ها را عوض کنید
-const CONFIG={whatsapp:'',card:'0000-0000-0000-0000',owner:'نام صاحب کارت (آزمایشی)',
- shipping:[['پست پیشتاز',90000],['تیپاکس',150000],['پیک (داخل شهر)',120000]],
- sizes:['S','M','L','XL'],bottomSizes:['30','32','34','36'],colors:['مشکی','سفید','طوسی']};
-const $=id=>document.getElementById(id);
-const fa=n=>n.toLocaleString('fa-IR'),money=n=>fa(n)+' تومان';
-const toNum=t=>+t.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g,'');
-let cart=[];try{const c=JSON.parse(localStorage.getItem('nx-cart'));if(Array.isArray(c))cart=c}catch(e){}
-function notify(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function addCart(btn){const p=btn.closest('.product'),name=p.querySelector('h3').textContent,[size,color]=[...p.querySelectorAll('select')].map(x=>x.value);
- if(!size||!color)return notify('اول سایز و رنگ را انتخاب کنید');
- const f=cart.find(i=>i.name===name&&i.size===size&&i.color===color);
- if(f)f.qty++;else cart.push({name,size,color,qty:1,price:toNum(p.querySelector('.price').textContent)});
- render();notify(name+' به سبد اضافه شد')}
-function change(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);render()}
-function totals(){const sub=cart.reduce((a,i)=>a+i.price*i.qty,0),ship=cart.length?CONFIG.shipping[$('ship').value][1]:0;return{sub,ship,total:sub+ship}}
-function render(){try{localStorage.setItem('nx-cart',JSON.stringify(cart))}catch(e){}
- $('count').textContent=fa(cart.reduce((a,i)=>a+i.qty,0));
- $('items').innerHTML='';
- cart.forEach((i,n)=>{const d=document.createElement('div');d.className='item';d.innerHTML='<div><span></span><small></small></div><div class="qty"><button type="button">+</button><b></b><button type="button">−</button></div>';
-  d.querySelector('span').textContent=i.name;d.querySelector('small').textContent='سایز '+i.size+' | '+i.color+' | '+money(i.price);d.querySelector('b').textContent=fa(i.qty);
-  const [plus,minus]=d.querySelectorAll('button');plus.onclick=()=>change(n,1);minus.onclick=()=>change(n,-1);$('items').appendChild(d)});
- if(!cart.length)$('items').innerHTML='<p>سبد خرید خالی است.</p>';
- $('order').style.display=cart.length?'block':'none';
- const t=totals();$('sub').textContent=money(t.sub);$('shipcost').textContent=money(t.ship);$('total').textContent=money(t.total)}
-function showCart(){render();$('drawer').classList.add('open');document.body.style.overflow='hidden'}
-function closeCart(){$('drawer').classList.remove('open');document.body.style.overflow=''}
-function orderText(){const f=$('order').elements,t=totals();return ['سفارش جدید NEXORMODE (آزمایشی)',...cart.map(i=>'- '+i.name+' | سایز '+i.size+' | '+i.color+' | تعداد '+fa(i.qty)+' | '+money(i.price*i.qty)),
- 'ارسال: '+CONFIG.shipping[$('ship').value][0]+' ('+money(t.ship)+')','مبلغ کل: '+money(t.total),'نام: '+f.name.value,'موبایل: '+f.phone.value,'آدرس: '+f.address.value,'کد پستی: '+f.zip.value,'کد پیگیری کارت به کارت: '+f.ref.value].join('\n')}
-function copyText(t,msg){navigator.clipboard.writeText(t).then(()=>notify(msg),()=>notify('کپی انجام نشد'))}
-function toggleSearch(){$('searchbar').classList.toggle('open');$('q').focus()}
-function applyFilters(){const q=$('q').value.trim(),f=document.querySelector('.filter.active').dataset.filter;
- document.querySelectorAll('.product').forEach(p=>p.style.display=(f==='all'||p.dataset.type===f)&&p.querySelector('h3').textContent.includes(q)?'block':'none')}
-$('q').addEventListener('input',()=>{applyFilters();$('new').scrollIntoView()});
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');applyFilters()}));
-document.querySelectorAll('.product').forEach(p=>{const d=document.createElement('div');d.className='product-opts';
- [['سایز',p.dataset.type==='bottom'?CONFIG.bottomSizes:CONFIG.sizes],['رنگ',CONFIG.colors]].forEach(([l,a])=>{const s=document.createElement('select');s.add(new Option(l,''));a.forEach(v=>s.add(new Option(v,v)));d.appendChild(s)});
- p.querySelector('.add').before(d)});
-CONFIG.shipping.forEach(([n,c],i)=>$('ship').add(new Option(n+' - '+money(c),i)));
-$('ship').addEventListener('change',render);
-$('card').textContent=CONFIG.card;$('owner').textContent=CONFIG.owner;
-$('order').addEventListener('submit',e=>{e.preventDefault();if(!cart.length)return;
- if(!CONFIG.whatsapp)return notify('شماره واتساپ هنوز ثبت نشده؛ از «کپی متن سفارش» استفاده کنید');
- location.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(orderText())});
-render();
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.05});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-</script>
+<script src="common.js"></script>
+<script src="app.js"></script>
 </body></html>

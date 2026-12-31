@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>پنل مدیریت NEXORMODE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:#eee;font-family:Tahoma,sans-serif;font-size:14px}main{max-width:640px;margin:auto;padding:16px}
+input:not([type=checkbox]),select,textarea{width:100%;background:#202020;border:1px solid #444;color:#fff;padding:10px;font:inherit;font-size:16px;margin:5px 0 12px}
+button{font:inherit;background:#c7a66a;border:0;color:#17120a;padding:11px 16px;cursor:pointer}button.ghost{background:#222;color:#eee;border:1px solid #444}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid #333;padding:10px 0}.row img{width:54px;height:54px;object-fit:cover}.row span{flex:1}
+.checks{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.checks label{border:1px solid #444;padding:8px 10px}
+.imgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.imgs div{text-align:center}.imgs img{width:80px;height:100px;object-fit:cover;display:block}
+h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{position:fixed;bottom:12px;left:12px;right:12px;background:#e8dfcd;color:#111;padding:12px;display:none;z-index:5}
+</style>
+</head>
+<body><main>
+<h1>پنل مدیریت</h1>
+<form id="login"><label>رمز مدیریت<input type="password" id="pass" required></label><button>ورود</button></form>
+<div id="app">
+  <div id="list">
+    <button id="new">+ محصول جدید</button>
+    <div id="products"></div>
+    <h2>تنظیمات فروشگاه</h2>
+    <form id="settings">
+      <label>شماره واتساپ (مثلاً 09121234567)<input name="whatsapp" inputmode="numeric"></label>
+      <label>شماره کارت<input name="card" inputmode="numeric" required></label>
+      <label>نام صاحب کارت<input name="owner" required></label>
+      <label>روش‌های ارسال (هر خط: نام | هزینه به تومان)<textarea name="shipping" rows="4" required></textarea></label>
+      <label><input type="checkbox" name="testMode"> حالت آزمایشی (نوار قرمز)</label><br><br>
+      <button>ذخیره تنظیمات</button>
+    </form>
+  </div>
+  <form id="editor">
+    <label>نام محصول<input name="name" required></label>
+    <label>قیمت (تومان)<input name="price" inputmode="numeric" required></label>
+    <label>دسته<select name="cat"></select></label>
+    <label>توضیحات<textarea name="desc" rows="3"></textarea></label>
+    <h2>عکس‌ها (اولی عکس اصلی است)</h2>
+    <div class="imgs" id="imgs"></div><input type="file" id="file" accept="image/*" multiple>
+    <h2>سایزهای موجود</h2><div class="checks" id="sizes"></div>
+    <h2>رنگ‌های موجود</h2><div class="checks" id="colors"></div>
+    <label>رنگ دیگر<input id="newcolor"></label><button type="button" class="ghost" id="addcolor">+ افزودن رنگ</button>
+    <h2>جدول سایزبندی (اختیاری)</h2>
+    <label>هر خط یک ردیف؛ ستون‌ها با | جدا شوند<textarea name="chart" rows="5" placeholder="سایز | دور سینه | قد&#10;M | 104 | 70"></textarea></label>
+    <button>ذخیره محصول</button> <button type="button" class="ghost" id="cancel">انصراف</button>
+  </form>
+</div>
+<div id="msg"></div>
+</main>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body></html>
