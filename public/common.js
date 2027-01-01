@@ -1,4 +1,6 @@
-const CATEGORIES = [['jacket','کاپشن'],['crewneck','دورس'],['hoodie','هودی و سویشرت'],['jeans','شلوار جین'],['jogger','جاگر'],['classic','شلوار کلاسیک'],['shirt','پیراهن'],['fitshirt','فیت‌شرت و تنگ‌تاپ'],['tshirt','تیشرت'],['misc','متفرقه']];
+const CATEGORIES = [['jacket','کاپشن'],['crewneck','دورس'],['hoodie','هودی و سویشرت'],['jeans','شلوار جین'],['jogger','جاگر'],['classic','شلوار کلاسیک'],['shirt','پیراهن'],['tshirt','تیشرت'],['misc','متفرقه']];
+// محصولات دسته‌ی قدیمی فیت‌شرت به متفرقه منتقل می‌شوند
+const migrate = d => { d.products.forEach(p => { if (p.cat === 'fitshirt') p.cat = 'misc'; }); return d; };
 const PANTS = ['jeans','jogger','classic'];
 const TOP_SIZES = ['S','M','L','XL','2XL','3XL','4XL','5XL','6XL'];
 const PANT_SIZES = ['30','31','32','33','34','36','38','40','42','44','46','48','50','52'];

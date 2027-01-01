@@ -138,7 +138,7 @@ window.addEventListener('hashchange', () => { closeZoom(); route(); });
 const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } }), { threshold: 0.02 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-fetch('/api/data').then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (d && d.products) DATA = d; apply(); route(); });
+fetch('/api/data').then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (d && d.products) DATA = migrate(d); apply(); route(); });
 
 // ---------- ست‌های پیشنهادی ----------
 const looks = () => (DATA.looks || []).filter(l => product(l.main.id));

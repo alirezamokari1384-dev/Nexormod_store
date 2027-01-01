@@ -13,7 +13,7 @@ $('login').onsubmit = async e => {
   try {
     await api('/api/login', 'POST');
     const r = await fetch('/api/data'); if (!r.ok) throw new Error('خواندن اطلاعات ناموفق بود');
-    DATA = (await r.json()) || structuredClone(DEFAULT_DATA);
+    DATA = migrate((await r.json()) || structuredClone(DEFAULT_DATA));
     $('login').style.display = 'none'; $('app').style.display = 'block'; fillSettings(); renderList(); renderBanners(); renderLooks();
   } catch (err) { say(err.message); }
 };
