@@ -14,7 +14,7 @@ $('login').onsubmit = async e => {
     await api('/api/login', 'POST');
     const r = await fetch('/api/data'); if (!r.ok) throw new Error('خواندن اطلاعات ناموفق بود');
     DATA = (await r.json()) || structuredClone(DEFAULT_DATA);
-    $('login').style.display = 'none'; $('app').style.display = 'block'; fillSettings(); renderList();
+    $('login').style.display = 'none'; $('app').style.display = 'block'; fillSettings(); renderList(); renderBanners();
   } catch (err) { say(err.message); }
 };
 function renderList() {
@@ -38,7 +38,7 @@ $('settings').onsubmit = async e => {
   let wa = latin(f.whatsapp.value).replace(/\D/g, '').replace(/^00/, ''); if (wa.startsWith('0')) wa = '98' + wa.slice(1);
   const shipping = f.shipping.value.split('\n').filter(l => l.includes('|')).map(l => { const [n, c] = l.split('|'); return [n.trim(), Number(latin(c).replace(/\D/g, ''))]; });
   if (!shipping.length) return say('حداقل یک روش ارسال بنویسید: نام | هزینه');
-  try { await save({ ...DATA, settings: { whatsapp: wa, card: latin(f.card.value).trim(), owner: f.owner.value.trim(), testMode: f.testMode.checked, shipping } }); } catch (err) { say(err.message); }
+  try { await save({ ...DATA, settings: { ...DATA.settings, whatsapp: wa, card: latin(f.card.value).trim(), owner: f.owner.value.trim(), testMode: f.testMode.checked, shipping } }); } catch (err) { say(err.message); }
 };
 
 const check = (v, on) => `<label><input type="checkbox" value="${esc(v)}"${on ? ' checked' : ''}> ${esc(v)}</label>`;
@@ -83,3 +83,22 @@ $('editor').onsubmit = async e => {
   const exists = DATA.products.some(x => x.id === p.id);
   try { await save({ ...DATA, products: exists ? DATA.products.map(x => x.id === p.id ? p : x) : [p, ...DATA.products] }); closeEditor(); } catch (err) { say(err.message); }
 };
+
+const BANNERS = [['hero', 'عکس بزرگ بالای صفحه'], ['look', 'ست پیشنهادی'], ['ed1', 'کالکشن اول (پایین صفحه)'], ['ed2', 'کالکشن دوم (پایین صفحه)']];
+async function setBanner(key, url) {
+  await save({ ...DATA, settings: { ...DATA.settings, banners: { ...DATA.settings.banners, [key]: url } } });
+  renderBanners();
+}
+function renderBanners() {
+  $('banners').innerHTML = '';
+  BANNERS.forEach(([key, title]) => {
+    const url = DATA.settings.banners?.[key], d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = `${url ? `<img src="${esc(url)}">` : ''}<span>${title}<br><small>${url ? 'عکس خودت' : 'عکس پیش‌فرض'}</small></span><label class="pick">تغییر عکس<input type="file" accept="image/*" hidden></label>${url ? '<button type="button" class="ghost">پیش‌فرض</button>' : ''}`;
+    d.querySelector('input').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { say('در حال آپلود عکس...'); await setBanner(key, (await api('/api/images', 'POST', await shrink(f))).url); } catch (err) { say(err.message || 'آپلود ناموفق بود'); }
+    };
+    const reset = d.querySelector('button'); if (reset) reset.onclick = () => setBanner(key, '').catch(err => say(err.message));
+    $('banners').appendChild(d);
+  });
+}

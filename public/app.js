@@ -105,6 +105,14 @@ function orderText() {
 function copyText(t, msg) { navigator.clipboard.writeText(t).then(() => notify(msg), () => notify('کپی انجام نشد')); }
 function toggleSearch() { $('searchbar').classList.toggle('open'); $('q').focus(); }
 
+// بنرها: فقط آدرس عکس‌هایی که از پنل آپلود شده‌اند
+function applyBanners(b) {
+  const ok = u => /^\/img\/[a-f0-9-]{36}$/.test(u || '');
+  if (ok(b.hero)) $('home').style.backgroundImage = `linear-gradient(90deg,#090909 0%,#090909db 36%,#09090922 100%),url('${b.hero}')`;
+  if (ok(b.look)) document.querySelector('.look-image').style.backgroundImage = `url('${b.look}')`;
+  document.querySelectorAll('.editorial-card img').forEach((img, i) => { const u = b['ed' + (i + 1)]; if (ok(u)) img.src = u; });
+}
+
 function apply() {
   const s = DATA.settings;
   cart = cart.filter(i => { const p = product(i.id); return p && p.sizes.includes(i.size) && p.colors.includes(i.color); });
@@ -112,6 +120,7 @@ function apply() {
   $('card-label').textContent = s.testMode ? 'شماره کارت (آزمایشی، واریز نکنید)' : 'شماره کارت';
   $('card').textContent = s.card; $('owner').textContent = s.owner;
   $('ship').innerHTML = s.shipping.map(([n, c], i) => `<option value="${i}">${esc(n)} - ${money(c)}</option>`).join('');
+  applyBanners(s.banners || {});
   renderHome(); render();
 }
 
