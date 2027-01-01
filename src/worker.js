@@ -8,6 +8,56 @@ async function isAdmin(request, env) {
   return a.reduce((diff, v, i) => diff | (v ^ b[i]), 0) === 0;
 }
 
+const telegram = async (env, method, body) => {
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(8000) });
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.description || 'telegram error');
+  return d.result;
+};
+async function notifyOwner(env, text) {
+  const chat = await env.STORE.get('tg-chat');
+  if (!env.TELEGRAM_BOT_TOKEN || !chat) return false;
+  try { await telegram(env, 'sendMessage', { chat_id: chat, text: text.slice(0, 4000) }); return true; } catch { return false; }
+}
+
+// محدودیت ساده برای جلوگیری از ثبت سفارش پشت سر هم
+const recent = new Map();
+function tooMany(ip) {
+  const now = Date.now(), list = (recent.get(ip) || []).filter(t => now - t < 600000);
+  list.push(now); recent.set(ip, list);
+  return list.length > 5;
+}
+
+// قیمت‌ها همیشه از اطلاعات فروشگاه حساب می‌شوند، نه از مرورگر مشتری
+async function createOrder(request, env) {
+  let o;
+  try { const raw = await request.text(); if (raw.length > 10000) throw 0; o = JSON.parse(raw); } catch { return json({ error: 'سفارش نامعتبر است' }, 400); }
+  const clean = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const c = { name: clean(o?.name, 80), phone: clean(o?.phone, 20), address: clean(o?.address, 400), zip: clean(o?.zip, 20), ref: clean(o?.ref, 40) };
+  if (Object.values(c).some(v => !v) || !Array.isArray(o.items) || !o.items.length || o.items.length > 30) return json({ error: 'اطلاعات سفارش کامل نیست' }, 400);
+  const data = await env.STORE.get('data', 'json');
+  if (!data) return json({ error: 'فروشگاه هنوز تنظیم نشده است' }, 409);
+  const items = [];
+  for (const i of o.items) {
+    const p = data.products.find(x => x.id === i?.id), qty = Number(i?.qty);
+    if (!p || !p.sizes.includes(i.size) || !p.colors.includes(i.color) || !Number.isInteger(qty) || qty < 1 || qty > 20) return json({ error: 'یکی از کالاها دیگر موجود نیست؛ صفحه را دوباره باز کنید' }, 409);
+    items.push({ name: p.name, size: i.size, color: i.color, qty, price: p.price });
+  }
+  const ship = data.settings.shipping[Number(o.ship)];
+  if (!ship) return json({ error: 'روش ارسال را دوباره انتخاب کنید' }, 400);
+  if (tooMany(request.headers.get('cf-connecting-ip') || '')) return json({ error: 'تعداد سفارش‌ها زیاد است؛ چند دقیقه بعد دوباره تلاش کنید' }, 429);
+
+  const total = items.reduce((a, i) => a + i.price * i.qty, ship[1]);
+  const order = { number: crypto.randomUUID().slice(0, 6).toUpperCase(), date: new Date().toISOString(), test: !!data.settings.testMode, items, ship, total, ...c };
+  const toman = n => n.toLocaleString('fa-IR') + ' تومان';
+  order.notified = await notifyOwner(env, [`🛍 سفارش جدید ${order.number}${order.test ? ' (آزمایشی)' : ''}`,
+    ...items.map(i => `- ${i.name} | سایز ${i.size} | ${i.color} | تعداد ${i.qty} | ${toman(i.price * i.qty)}`),
+    `ارسال: ${ship[0]} (${toman(ship[1])})`, `مبلغ کل: ${toman(total)}`, `نام: ${c.name}`, `موبایل: ${c.phone}`, `آدرس: ${c.address}`, `کد پستی: ${c.zip}`, `کد پیگیری: ${c.ref}`,
+    '⚠️ قبل از ارسال، واریز را در اپ بانک بررسی کنید.'].join('\n'));
+  await env.STORE.put('order:' + order.date + ':' + order.number, JSON.stringify(order));
+  return json({ number: order.number, total });
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
@@ -21,6 +71,8 @@ export default {
       if (!body) return new Response('not found', { status: 404 });
       return new Response(body, { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=31536000, immutable' } });
     }
+
+    if (pathname === '/api/order' && method === 'POST') return createOrder(request, env);
 
     if (!pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('not found', { status: 404 });
 
@@ -47,6 +99,38 @@ export default {
       const id = crypto.randomUUID();
       await env.STORE.put('img:' + id, body);
       return json({ url: '/img/' + id });
+    }
+
+    if (pathname === '/api/orders' && method === 'GET') {
+      // کلیدها بر اساس تاریخ مرتب‌اند؛ ۵۰ سفارش آخر
+      let keys = [], cursor;
+      do { const page = await env.STORE.list({ prefix: 'order:', cursor }); keys.push(...page.keys.map(k => k.name)); cursor = page.list_complete ? null : page.cursor; } while (cursor);
+      const orders = await Promise.all(keys.slice(-50).reverse().map(async key => ({ key, ...(await env.STORE.get(key, 'json')) })));
+      return json(orders);
+    }
+    if (pathname === '/api/orders' && method === 'DELETE') {
+      const key = new URL(request.url).searchParams.get('key') || '';
+      if (!key.startsWith('order:')) return json({ error: 'نامعتبر' }, 400);
+      await env.STORE.delete(key);
+      return json({ ok: true });
+    }
+    if (pathname.startsWith('/api/telegram/') && method === 'POST') {
+      if (!env.TELEGRAM_BOT_TOKEN) return json({ error: 'TELEGRAM_BOT_TOKEN هنوز در Cloudflare تنظیم نشده است' }, 503);
+      try {
+        if (pathname === '/api/telegram/find') {
+          const updates = await telegram(env, 'getUpdates');
+          const chat = updates.map(u => u.message?.chat).filter(c => c?.type === 'private').pop();
+          if (!chat) return json({ error: 'اول در تلگرام به ربات خودتان Start بزنید' }, 404);
+          return json({ id: chat.id, name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') });
+        }
+        if (pathname === '/api/telegram/save') {
+          const { id } = await request.json();
+          if (!Number.isInteger(id)) return json({ error: 'نامعتبر' }, 400);
+          await env.STORE.put('tg-chat', String(id));
+          await telegram(env, 'sendMessage', { chat_id: id, text: '✅ نوتیف سفارش‌های NEXORMODE فعال شد.' });
+          return json({ ok: true });
+        }
+      } catch { return json({ error: 'ارتباط با تلگرام ناموفق بود؛ توکن ربات را بررسی کنید' }, 502); }
     }
 
     return json({ error: 'not found' }, 404);

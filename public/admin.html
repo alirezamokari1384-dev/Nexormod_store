@@ -12,6 +12,7 @@ button{font:inherit;background:#c7a66a;border:0;color:#17120a;padding:11px 16px;
 .imgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.imgs div{text-align:center}.imgs img{width:80px;height:100px;object-fit:cover;display:block}
 .pick{background:#222;border:1px solid #444;padding:10px;cursor:pointer}
 .pickrow{border-bottom:1px solid #333;padding:8px 0}
+.order{border-bottom:1px solid #333;padding:10px 0;line-height:1.9;white-space:pre-line}
 h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{position:fixed;bottom:12px;left:12px;right:12px;background:#e8dfcd;color:#111;padding:12px;display:none;z-index:5}
 </style>
 </head>
@@ -20,6 +21,11 @@ h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{p
 <form id="login"><label>رمز مدیریت<input type="password" id="pass" required></label><button>ورود</button></form>
 <div id="app">
   <div id="list">
+    <h2>سفارش‌ها</h2>
+    <button type="button" class="ghost" id="loadorders">نمایش / تازه‌سازی سفارش‌ها</button>
+    <div id="orders"></div>
+    <h2>نوتیف تلگرام</h2>
+    <button type="button" class="ghost" id="tg">اتصال تلگرام</button><br><br>
     <button id="new">+ محصول جدید</button>
     <div id="products"></div>
     <h2>ست‌های پیشنهادی</h2>

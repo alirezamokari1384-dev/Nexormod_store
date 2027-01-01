@@ -121,7 +121,7 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <label>کد تخفیف (به‌زودی)<input disabled></label>
 <div class="sum"><span>جمع کالا</span><span id="sub"></span></div><div class="sum"><span>هزینه ارسال</span><span id="shipcost"></span></div><div class="sum total"><span>مبلغ قابل پرداخت</span><span id="total"></span></div>
 <p style="font-size:12px"><a class="textlink" href="#terms" onclick="closeCart()">شرایط ارسال و تعویض</a></p>
-<button class="goldbtn wide">ثبت سفارش در واتساپ</button>
+<button class="goldbtn wide" id="submit-order">ثبت سفارش</button>
 <button type="button" class="ghost" onclick="if($('order').reportValidity()&&cart.length)copyText(orderText(),'متن سفارش کپی شد')">کپی متن سفارش</button>
 </form></div></div>
 <div class="zoom" id="zoom"><div id="zoom-stage"><img id="zoom-img" alt=""></div><div class="zoom-bar"><button class="iconbtn" onclick="setZoom(z*1.4)">＋</button><button class="iconbtn" onclick="setZoom(z/1.4)">－</button><button class="iconbtn" onclick="closeZoom()">✕ بستن</button></div></div>

@@ -143,3 +143,28 @@ $('lookform').onsubmit = async e => {
   const all = DATA.looks || [], look = { id: lookId, main, items };
   try { await save({ ...DATA, looks: all.some(x => x.id === lookId) ? all.map(x => x.id === lookId ? look : x) : [...all, look] }); closeLook(); } catch (err) { say(err.message); }
 };
+
+// ---------- سفارش‌ها و تلگرام ----------
+async function loadOrders() {
+  try {
+    const orders = await api('/api/orders', 'GET');
+    $('orders').innerHTML = orders.length ? '' : '<p>سفارشی ثبت نشده است.</p>';
+    orders.forEach(o => {
+      const d = document.createElement('div'); d.className = 'order';
+      d.textContent = [`سفارش ${o.number}${o.test ? ' (آزمایشی)' : ''} — ${new Date(o.date).toLocaleString('fa-IR')}`,
+        ...o.items.map(i => `• ${i.name} | سایز ${i.size} | ${i.color} | ${fa(i.qty)} عدد`),
+        `مبلغ کل: ${money(o.total)} | ${o.ship[0]}`, `${o.name} | ${o.phone}`, `${o.address} | کد پستی ${o.zip}`, `کد پیگیری: ${o.ref}`].join('\n');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = 'حذف';
+      b.onclick = async () => { if (!confirm('سفارش ' + o.number + ' حذف شود؟')) return; try { await api('/api/orders?key=' + encodeURIComponent(o.key), 'DELETE'); d.remove(); } catch (err) { say(err.message); } };
+      d.append(document.createElement('br'), b); $('orders').appendChild(d);
+    });
+  } catch (err) { say(err.message); }
+}
+$('loadorders').onclick = loadOrders;
+$('tg').onclick = async () => {
+  try {
+    const chat = await api('/api/telegram/find', 'POST');
+    if (!confirm('نوتیف‌ها برای «' + chat.name + '» فرستاده شود؟')) return;
+    await api('/api/telegram/save', 'POST', JSON.stringify({ id: chat.id })); say('تلگرام وصل شد');
+  } catch (err) { say(err.message); }
+};

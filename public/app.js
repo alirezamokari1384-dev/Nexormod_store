@@ -130,10 +130,20 @@ function apply() {
 
 $('q').addEventListener('input', () => { if (location.hash.match(/^#([cp]\/|sets|terms)/)) location.hash = 'new'; renderHome(); $('new').scrollIntoView(); });
 $('ship').addEventListener('change', render);
-$('order').addEventListener('submit', e => {
+$('order').addEventListener('submit', async e => {
   e.preventDefault(); if (!cart.length) return;
-  if (!DATA.settings.whatsapp) return notify('شماره واتساپ هنوز ثبت نشده؛ از «کپی متن سفارش» استفاده کنید');
-  location.href = 'https://wa.me/' + DATA.settings.whatsapp + '?text=' + encodeURIComponent(orderText());
+  const f = $('order').elements, btn = $('submit-order'), text = orderText();
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/order', { method: 'POST', body: JSON.stringify({ items: cart, ship: $('ship').value, name: f.name.value, phone: f.phone.value, address: f.address.value, zip: f.zip.value, ref: f.ref.value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    cart = []; $('order').reset(); render();
+    const wa = DATA.settings.whatsapp;
+    $('items').innerHTML = `<div class="cardbox">سفارش شما ثبت شد ✅<b>${esc(d.number)}</b>مبلغ: ${money(d.total)}<br>بعد از بررسی واریز، سفارش ارسال می‌شود.
+    ${wa ? `<a class="goldbtn" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent('رسید واریز سفارش ' + d.number + '\n' + text)}">ارسال عکس رسید در واتساپ</a>` : ''}</div>`;
+  } catch (err) { notify(err.message && !(err instanceof TypeError || err instanceof SyntaxError) ? err.message : 'ثبت سفارش ناموفق بود؛ دوباره تلاش کنید'); }
+  btn.disabled = false;
 });
 window.addEventListener('hashchange', () => { closeZoom(); route(); });
 const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } }), { threshold: 0.02 });
