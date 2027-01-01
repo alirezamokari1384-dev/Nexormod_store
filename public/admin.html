@@ -11,6 +11,7 @@ button{font:inherit;background:#c7a66a;border:0;color:#17120a;padding:11px 16px;
 .checks{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.checks label{border:1px solid #444;padding:8px 10px}
 .imgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.imgs div{text-align:center}.imgs img{width:80px;height:100px;object-fit:cover;display:block}
 .pick{background:#222;border:1px solid #444;padding:10px;cursor:pointer}
+.pickrow{border-bottom:1px solid #333;padding:8px 0}
 h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{position:fixed;bottom:12px;left:12px;right:12px;background:#e8dfcd;color:#111;padding:12px;display:none;z-index:5}
 </style>
 </head>
@@ -21,7 +22,10 @@ h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{p
   <div id="list">
     <button id="new">+ محصول جدید</button>
     <div id="products"></div>
-    <h2>عکس بنرهای صفحه اصلی</h2>
+    <h2>ست‌های پیشنهادی</h2>
+    <button type="button" id="newlook">+ ست جدید</button>
+    <div id="looks"></div>
+    <h2>عکس بنرها و دسته‌بندی‌ها</h2>
     <p>عکس بالای صفحه را افقی و باکیفیت انتخاب کنید.</p>
     <div id="banners"></div>
     <h2>تنظیمات فروشگاه</h2>
@@ -47,6 +51,12 @@ h2{color:#c7a66a;font-size:16px;margin-top:26px}#app,#editor{display:none}#msg{p
     <h2>جدول سایزبندی (اختیاری)</h2>
     <label>هر خط یک ردیف؛ ستون‌ها با | جدا شوند<textarea name="chart" rows="5" placeholder="سایز | دور سینه | قد&#10;M | 104 | 70"></textarea></label>
     <button>ذخیره محصول</button> <button type="button" class="ghost" id="cancel">انصراف</button>
+  </form>
+  <form id="lookform" style="display:none">
+    <h2>لباس اصلی (مثلاً پیراهن)</h2><div id="lookmain"></div>
+    <h2>با چه چیزهایی ست می‌شود؟</h2><div id="lookitems"></div>
+    <button type="button" class="ghost" id="additem">+ افزودن گزینه</button><br><br>
+    <button>ذخیره ست</button> <button type="button" class="ghost" id="lookcancel">انصراف</button>
   </form>
 </div>
 <div id="msg"></div>

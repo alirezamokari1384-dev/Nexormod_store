@@ -16,8 +16,9 @@ function renderHome() {
   const q = $('q').value.trim();
   $('home-grid').innerHTML = grid(q ? DATA.products.filter(p => p.name.includes(q)) : DATA.products.slice(0, 8));
   $('cats').innerHTML = CATEGORIES.map(([k, n]) => {
-    const p = DATA.products.find(x => x.cat === k && x.images[0]);
-    return `<a class="category" href="#c/${k}">${p ? `<img loading="lazy" src="${esc(p.images[0])}" alt="">` : ''}<span>${n}</span></a>`;
+    const p = DATA.products.find(x => x.cat === k && x.images[0]), own = DATA.settings.banners?.['cat_' + k];
+    const src = /^\/img\/[a-f0-9-]{36}$/.test(own || '') ? own : p?.images[0];
+    return `<a class="category" href="#c/${k}">${src ? `<img loading="lazy" src="${esc(src)}" alt="">` : ''}<span>${n}</span></a>`;
   }).join('');
 }
 
@@ -41,10 +42,12 @@ function renderProduct(p) {
 function route(scroll = true) {
   const [type, id] = location.hash.slice(1).split('/');
   const p = type === 'p' && product(id);
-  const inner = p || (type === 'c' && catName(id));
+  const inner = p || (type === 'c' && catName(id)) || type === 'sets';
+  closeSheet();
   $('home-view').style.display = inner ? 'none' : '';
   $('page').style.display = inner ? 'block' : 'none';
   if (p) renderProduct(p);
+  else if (type === 'sets') renderSets();
   else if (inner) $('page').innerHTML = `<div class="wrap"><a class="textlink" href="#categories">→ همه دسته‌ها</a><h2>${catName(id)}</h2><div class="product-grid">${grid(DATA.products.filter(x => x.cat === id))}</div></div>`;
   if (scroll) { if (inner) window.scrollTo({ top: 0, behavior: 'instant' }); else if (type) document.getElementById(type)?.scrollIntoView(); }
 }
@@ -124,7 +127,7 @@ function apply() {
   renderHome(); render();
 }
 
-$('q').addEventListener('input', () => { if (location.hash.match(/^#[cp]\//)) location.hash = 'new'; renderHome(); $('new').scrollIntoView(); });
+$('q').addEventListener('input', () => { if (location.hash.match(/^#([cp]\/|sets)/)) location.hash = 'new'; renderHome(); $('new').scrollIntoView(); });
 $('ship').addEventListener('change', render);
 $('order').addEventListener('submit', e => {
   e.preventDefault(); if (!cart.length) return;
@@ -136,3 +139,30 @@ const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isInters
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
 fetch('/api/data').then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (d && d.products) DATA = d; apply(); route(); });
+
+// ---------- ست‌های پیشنهادی ----------
+const looks = () => (DATA.looks || []).filter(l => product(l.main.id));
+function renderSets() {
+  const list = looks();
+  $('page').innerHTML = `<div class="wrap"><a class="textlink" href="#home">→ خانه</a><h2>ست‌های پیشنهادی</h2><p class="desc">روی هر لباس بزنید تا ببینید با چه چیزهایی ست می‌شود.</p>
+  <div class="product-grid">${list.map((l, n) => { const p = product(l.main.id); return `<article class="product"><button type="button" class="setcard" data-n="${n}"><div class="product-photo">${p.images[0] ? `<img loading="lazy" src="${esc(p.images[0])}" alt="">` : ''}</div>
+  <div class="product-info"><h3>${esc(p.name)}</h3><div class="product-meta"><span>رنگ ${esc(l.main.color)}</span></div><span class="add">مشاهده ست</span></div></button></article>`; }).join('') || '<p>هنوز ستی ثبت نشده است.</p>'}</div></div>`;
+  $('page').querySelectorAll('.setcard').forEach(b => b.onclick = () => openSheet(list[b.dataset.n]));
+}
+function setRow(ref) {
+  const p = product(ref.id), d = document.createElement('div'); d.className = 'set-item';
+  const opts = (a, sel) => a.map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  d.innerHTML = `<a href="#p/${esc(p.id)}">${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : ''}</a><div><b>${esc(p.name)}</b><small>رنگ پیشنهادی: ${esc(ref.color)} | ${money(p.price)}</small>
+  ${available(p) ? `<div class="product-opts"><select><option value="">سایز</option>${opts(p.sizes)}</select><select>${opts(p.colors, ref.color)}</select></div><button type="button" class="ghost">افزودن به سبد</button>` : '<small>ناموجود</small>'}</div>`;
+  const btn = d.querySelector('button'); if (btn) btn.onclick = () => { const [s, c] = d.querySelectorAll('select'); addCart(p, s.value, c.value); };
+  return d;
+}
+function openSheet(look) {
+  const body = $('sheet-body'); body.innerHTML = '';
+  const title = t => { const h = document.createElement('h3'); h.textContent = t; body.appendChild(h); };
+  title('انتخاب شما'); body.appendChild(setRow(look.main));
+  title('با این‌ها ست می‌شود'); look.items.filter(i => product(i.id)).forEach(i => body.appendChild(setRow(i)));
+  $('sheet').classList.add('open'); $('sheet').querySelector('.sheet-panel').scrollTop = 0; document.body.style.overflow = 'hidden';
+}
+function closeSheet() { if (!$('sheet').classList.contains('open')) return; $('sheet').classList.remove('open'); document.body.style.overflow = ''; }
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };

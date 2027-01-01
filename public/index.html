@@ -53,6 +53,10 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 .zoom-bar{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:12px}
 @media(max-width:850px){.detail{grid-template-columns:1fr}.category{height:150px}}
 @media(max-width:480px){.category{height:125px}.category span{font-size:13px;right:8px;left:6px;bottom:10px}}
+.setcard{display:block;width:100%;background:none;border:0;padding:0;text-align:right;color:inherit}
+.sheet{position:fixed;inset:0;z-index:15;background:#000a;visibility:hidden;opacity:0;transition:.3s}.sheet.open{visibility:visible;opacity:1}
+.sheet-panel{position:absolute;bottom:0;left:0;right:0;max-width:600px;margin:auto;max-height:85vh;overflow-y:auto;background:#141414;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 16px 24px;transform:translateY(100%);transition:transform .35s}.sheet.open .sheet-panel{transform:none}
+.sheet h3{font-size:14px;color:var(--gold);margin:14px 0 6px}.set-item{display:flex;gap:12px;border-bottom:1px solid #ffffff1a;padding:10px 0;font-size:12px}.set-item img{width:84px;height:110px;object-fit:cover}.set-item>div{flex:1;min-width:0}.set-item small{display:block;color:var(--muted);margin-top:5px}
 </style>
 </head>
 <body>
@@ -60,10 +64,10 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <div class="testbar" id="testbar">سایت در حالت آزمایشی است؛ لطفاً هیچ مبلغی واریز نکنید.</div>
 <header><div class="nav">
   <a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a>
-  <nav><a href="#home">خانه</a><a href="#categories">دسته‌بندی</a><a href="#new">محصولات جدید</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></nav>
+  <nav><a href="#home">خانه</a><a href="#categories">دسته‌بندی</a><a href="#new">محصولات جدید</a><a href="#sets">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></nav>
   <div class="nav-actions"><button class="iconbtn menu-btn" aria-label="منو" onclick="$('mnav').classList.toggle('open')">☰</button><button class="iconbtn" aria-label="جستجو" onclick="toggleSearch()">⌕</button><button class="iconbtn" onclick="showCart()">سبد <span class="cart-count" id="count">۰</span></button></div>
 </div>
-<div class="mobile-nav" id="mnav" onclick="this.classList.remove('open')"><a href="#home">خانه</a><a href="#categories">دسته‌بندی</a><a href="#new">محصولات جدید</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div>
+<div class="mobile-nav" id="mnav" onclick="this.classList.remove('open')"><a href="#home">خانه</a><a href="#categories">دسته‌بندی</a><a href="#new">محصولات جدید</a><a href="#sets">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div>
 <div class="searchbar" id="searchbar"><input id="q" type="search" placeholder="جستجوی محصول..."></div>
 </header>
 <main>
@@ -86,7 +90,7 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
   <div class="product-grid" id="home-grid"></div>
 </div></section>
 
-<section class="look" id="looks"><div class="wrap look-grid reveal"><div class="look-image"></div><div class="look-copy"><div class="kicker">THE COMPLETE LOOK / 001</div><h2>یک انتخاب کامل.<br><span style="color:var(--gold)">یک استایل متمایز.</span></h2><p>ترکیب‌های پیشنهادی NEXORMODE برای زمانی که می‌خواهی همه جزئیات استایلت هماهنگ باشند. هر آیتم را جداگانه بررسی کن یا کل ست را با هم انتخاب کن.</p><div class="look-pieces"><span>جکت منتخب</span><b>+</b><span>شلوار جین</span><b>+</b><span>تیشرت</span></div><button class="goldbtn" onclick="notify('بخش ست‌های پیشنهادی در نسخه نمایشی است')">مشاهده ست پیشنهادی ←</button></div></div></section>
+<section class="look" id="looks"><div class="wrap look-grid reveal"><div class="look-image"></div><div class="look-copy"><div class="kicker">THE COMPLETE LOOK / 001</div><h2>یک انتخاب کامل.<br><span style="color:var(--gold)">یک استایل متمایز.</span></h2><p>ترکیب‌های پیشنهادی NEXORMODE برای زمانی که می‌خواهی همه جزئیات استایلت هماهنگ باشند. هر آیتم را جداگانه بررسی کن یا کل ست را با هم انتخاب کن.</p><div class="look-pieces"><span>پیراهن</span><b>+</b><span>شلوار</span><b>+</b><span>استایل کامل</span></div><button class="goldbtn" onclick="location.hash='sets'">مشاهده ست پیشنهادی ←</button></div></div></section>
 
 <section class="editorial" id="journal"><div class="wrap reveal"><div class="section-head"><div><div class="kicker">CURATED STORIES</div><h2>روایت کالکشن‌ها</h2></div><p>انتخاب‌های تازه، داستان‌های جدید و مجموعه‌هایی که ارزش کشف کردن دارند.</p></div><div class="editorial-grid">
   <a class="editorial-card" href="#new"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=80"><div><span>THE AUTUMN EDIT</span><h3>روایت پاییز</h3><small>مشاهده مجموعه ←</small></div></a>
@@ -95,7 +99,7 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <section class="newsletter"><div class="wrap"><div class="kicker">STAY IN THE LOOP</div><h2>از تازه‌ترین‌ها باخبر شو</h2><p>برای اطلاع از کالکشن‌ها و محصولات جدید، ایمیلت را ثبت کن.</p><form onsubmit="event.preventDefault();notify('این قابلیت در نسخه آزمایشی نمایشی است')"><input type="email" placeholder="ایمیل شما" required><button>ثبت</button></form></div></section>
 </div>
 </main>
-<footer><div class="footer-inner"><a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a><div class="footer-links"><a href="#home">خانه</a><a href="#categories">محصولات</a><a href="#looks">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div><p>© 2027 NEXORMODE</p></div></footer>
+<footer><div class="footer-inner"><a class="logo" href="#">NEXORMODE<small>WEAR YOUR IDENTITY</small></a><div class="footer-links"><a href="#home">خانه</a><a href="#categories">محصولات</a><a href="#sets">ست‌های پیشنهادی</a><a href="#journal">کالکشن‌ها</a></div><p>© 2027 NEXORMODE</p></div></footer>
 <div class="drawer" id="drawer"><div class="panel">
 <div class="panel-head"><b>سبد خرید</b><button class="iconbtn" onclick="closeCart()" aria-label="بستن">✕</button></div>
 <div id="items"></div>
@@ -120,6 +124,7 @@ footer{border-top:1px solid #ffffff1a;padding:38px 24px;color:#aaa}.footer-inner
 <button type="button" class="ghost" onclick="if($('order').reportValidity()&&cart.length)copyText(orderText(),'متن سفارش کپی شد')">کپی متن سفارش</button>
 </form></div></div>
 <div class="zoom" id="zoom"><div id="zoom-stage"><img id="zoom-img" alt=""></div><div class="zoom-bar"><button class="iconbtn" onclick="setZoom(z*1.4)">＋</button><button class="iconbtn" onclick="setZoom(z/1.4)">－</button><button class="iconbtn" onclick="closeZoom()">✕ بستن</button></div></div>
+<div class="sheet" id="sheet"><div class="sheet-panel"><button class="iconbtn" onclick="closeSheet()">✕ بستن</button><div id="sheet-body"></div></div></div>
 <div class="toast" id="toast"></div>
 <script src="common.js"></script>
 <script src="app.js"></script>

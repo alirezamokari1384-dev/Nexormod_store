@@ -14,7 +14,7 @@ $('login').onsubmit = async e => {
     await api('/api/login', 'POST');
     const r = await fetch('/api/data'); if (!r.ok) throw new Error('خواندن اطلاعات ناموفق بود');
     DATA = (await r.json()) || structuredClone(DEFAULT_DATA);
-    $('login').style.display = 'none'; $('app').style.display = 'block'; fillSettings(); renderList(); renderBanners();
+    $('login').style.display = 'none'; $('app').style.display = 'block'; fillSettings(); renderList(); renderBanners(); renderLooks();
   } catch (err) { say(err.message); }
 };
 function renderList() {
@@ -24,7 +24,7 @@ function renderList() {
     d.innerHTML = `${p.images[0] ? `<img src="${esc(p.images[0])}">` : ''}<span>${esc(p.name)}<br><small>${money(p.price)}</small></span><button class="ghost">ویرایش</button><button class="ghost">حذف</button>`;
     const [ed, del] = d.querySelectorAll('button');
     ed.onclick = () => openEditor(p);
-    del.onclick = async () => { if (!confirm('«' + p.name + '» حذف شود؟')) return; try { await save({ ...DATA, products: DATA.products.filter(x => x.id !== p.id) }); renderList(); } catch (err) { say(err.message); } };
+    del.onclick = async () => { if (!confirm('«' + p.name + '» حذف شود؟')) return; try { await save({ ...DATA, products: DATA.products.filter(x => x.id !== p.id) }); renderList(); renderLooks(); } catch (err) { say(err.message); } };
     $('products').appendChild(d);
   });
 }
@@ -43,7 +43,7 @@ $('settings').onsubmit = async e => {
 
 const check = (v, on) => `<label><input type="checkbox" value="${esc(v)}"${on ? ' checked' : ''}> ${esc(v)}</label>`;
 const checked = id => [...$(id).querySelectorAll('input:checked')].map(i => i.value);
-function renderSizes(sel) { $('sizes').innerHTML = (PANTS.includes($('editor').elements.cat.value) ? PANT_SIZES : TOP_SIZES).map(s => check(s, sel.includes(s))).join(''); }
+function renderSizes(sel) { $('sizes').innerHTML = ($('editor').elements.cat.value === 'misc' ? [...TOP_SIZES, ...PANT_SIZES] : PANTS.includes($('editor').elements.cat.value) ? PANT_SIZES : TOP_SIZES).map(s => check(s, sel.includes(s))).join(''); }
 function renderImages() {
   $('imgs').innerHTML = '';
   images.forEach((u, i) => {
@@ -57,7 +57,7 @@ function openEditor(p) {
   renderSizes(p.sizes); $('colors').innerHTML = [...new Set([...COLORS, ...p.colors])].map(c => check(c, p.colors.includes(c))).join('');
   renderImages(); $('list').style.display = 'none'; $('editor').style.display = 'block'; scrollTo(0, 0);
 }
-const closeEditor = () => { $('editor').style.display = 'none'; $('list').style.display = 'block'; renderList(); };
+const closeEditor = () => { $('editor').style.display = 'none'; $('list').style.display = 'block'; renderList(); renderLooks(); };
 $('editor').elements.cat.innerHTML = CATEGORIES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 $('editor').elements.cat.onchange = () => renderSizes(checked('sizes'));
 $('new').onclick = () => openEditor({ id: crypto.randomUUID(), name: '', price: '', cat: 'jacket', desc: '', chart: '', sizes: [], colors: [], images: [] });
@@ -84,7 +84,7 @@ $('editor').onsubmit = async e => {
   try { await save({ ...DATA, products: exists ? DATA.products.map(x => x.id === p.id ? p : x) : [p, ...DATA.products] }); closeEditor(); } catch (err) { say(err.message); }
 };
 
-const BANNERS = [['hero', 'عکس بزرگ بالای صفحه'], ['look', 'ست پیشنهادی'], ['ed1', 'کالکشن اول (پایین صفحه)'], ['ed2', 'کالکشن دوم (پایین صفحه)']];
+const BANNERS = [['hero', 'عکس بزرگ بالای صفحه'], ['look', 'ست پیشنهادی'], ['ed1', 'کالکشن اول (پایین صفحه)'], ['ed2', 'کالکشن دوم (پایین صفحه)'], ...CATEGORIES.map(([k, n]) => ['cat_' + k, 'کارت دسته: ' + n])];
 async function setBanner(key, url) {
   await save({ ...DATA, settings: { ...DATA.settings, banners: { ...DATA.settings.banners, [key]: url } } });
   renderBanners();
@@ -102,3 +102,44 @@ function renderBanners() {
     $('banners').appendChild(d);
   });
 }
+
+// ---------- ست‌های پیشنهادی ----------
+let lookId;
+const byId = id => DATA.products.find(p => p.id === id);
+function picker(ref, removable) {
+  const d = document.createElement('div'); d.className = 'pickrow';
+  d.innerHTML = `<select><option value="">انتخاب محصول</option>${DATA.products.map(p => `<option value="${esc(p.id)}">${esc((CATEGORIES.find(c => c[0] === p.cat) || [])[1])} — ${esc(p.name)}</option>`).join('')}</select><select></select>${removable ? '<button type="button" class="ghost">حذف این گزینه</button>' : ''}`;
+  const [prod, color] = d.querySelectorAll('select');
+  const fill = sel => { color.innerHTML = '<option value="">انتخاب رنگ</option>' + (byId(prod.value)?.colors || []).map(c => `<option>${esc(c)}</option>`).join(''); color.value = sel || ''; if (color.selectedIndex < 0) color.value = ''; };
+  if (ref && byId(ref.id)) prod.value = ref.id;
+  fill(ref?.color); prod.onchange = () => fill();
+  const del = d.querySelector('button'); if (del) del.onclick = () => d.remove();
+  return d;
+}
+const readPick = d => { const [p, c] = d.querySelectorAll('select'); return { id: p.value, color: c.value }; };
+function openLook(l) {
+  lookId = l.id; $('lookmain').replaceChildren(picker(l.main)); $('lookitems').replaceChildren(...(l.items.length ? l.items : [null]).map(i => picker(i, true)));
+  $('list').style.display = 'none'; $('lookform').style.display = 'block'; scrollTo(0, 0);
+}
+function closeLook() { $('lookform').style.display = 'none'; $('list').style.display = 'block'; renderLooks(); }
+function renderLooks() {
+  $('looks').innerHTML = '';
+  (DATA.looks || []).forEach(l => {
+    const p = byId(l.main.id), d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = `<span>${p ? esc(p.name) : 'محصول حذف‌شده'}<br><small>رنگ ${esc(l.main.color)} | ${fa(l.items.length)} گزینه</small></span><button type="button" class="ghost">ویرایش</button><button type="button" class="ghost">حذف</button>`;
+    const [ed, del] = d.querySelectorAll('button'); ed.onclick = () => openLook(l);
+    del.onclick = async () => { if (!confirm('این ست حذف شود؟')) return; try { await save({ ...DATA, looks: DATA.looks.filter(x => x.id !== l.id) }); renderLooks(); } catch (err) { say(err.message); } };
+    $('looks').appendChild(d);
+  });
+}
+$('newlook').onclick = () => openLook({ id: crypto.randomUUID(), main: null, items: [] });
+$('additem').onclick = () => $('lookitems').appendChild(picker(null, true));
+$('lookcancel').onclick = closeLook;
+$('lookform').onsubmit = async e => {
+  e.preventDefault();
+  const main = readPick($('lookmain').firstChild), items = [...$('lookitems').children].map(readPick).filter(i => i.id);
+  if (!main.id || !main.color) return say('لباس اصلی و رنگش را انتخاب کنید');
+  if (!items.length || items.some(i => !i.color)) return say('برای هر گزینه محصول و رنگ را انتخاب کنید');
+  const all = DATA.looks || [], look = { id: lookId, main, items };
+  try { await save({ ...DATA, looks: all.some(x => x.id === lookId) ? all.map(x => x.id === lookId ? look : x) : [...all, look] }); closeLook(); } catch (err) { say(err.message); }
+};
