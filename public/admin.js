@@ -30,7 +30,7 @@ function renderList() {
 }
 function fillSettings() {
   const f = $('settings').elements, s = DATA.settings;
-  f.whatsapp.value = s.whatsapp; f.card.value = s.card; f.owner.value = s.owner; f.testMode.checked = s.testMode;
+  f.whatsapp.value = s.whatsapp; f.card.value = s.card; f.owner.value = s.owner; f.testMode.checked = s.testMode; f.terms.value = s.terms || DEFAULT_TERMS;
   f.shipping.value = s.shipping.map(x => x.join(' | ')).join('\n');
 }
 $('settings').onsubmit = async e => {
@@ -38,7 +38,7 @@ $('settings').onsubmit = async e => {
   let wa = latin(f.whatsapp.value).replace(/\D/g, '').replace(/^00/, ''); if (wa.startsWith('0')) wa = '98' + wa.slice(1);
   const shipping = f.shipping.value.split('\n').filter(l => l.includes('|')).map(l => { const [n, c] = l.split('|'); return [n.trim(), Number(latin(c).replace(/\D/g, ''))]; });
   if (!shipping.length) return say('حداقل یک روش ارسال بنویسید: نام | هزینه');
-  try { await save({ ...DATA, settings: { ...DATA.settings, whatsapp: wa, card: latin(f.card.value).trim(), owner: f.owner.value.trim(), testMode: f.testMode.checked, shipping } }); } catch (err) { say(err.message); }
+  try { await save({ ...DATA, settings: { ...DATA.settings, whatsapp: wa, card: latin(f.card.value).trim(), owner: f.owner.value.trim(), testMode: f.testMode.checked, terms: f.terms.value.trim(), shipping } }); } catch (err) { say(err.message); }
 };
 
 const check = (v, on) => `<label><input type="checkbox" value="${esc(v)}"${on ? ' checked' : ''}> ${esc(v)}</label>`;

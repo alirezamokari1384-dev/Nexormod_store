@@ -42,12 +42,13 @@ function renderProduct(p) {
 function route(scroll = true) {
   const [type, id] = location.hash.slice(1).split('/');
   const p = type === 'p' && product(id);
-  const inner = p || (type === 'c' && catName(id)) || type === 'sets';
+  const inner = p || (type === 'c' && catName(id)) || type === 'sets' || type === 'terms';
   closeSheet();
   $('home-view').style.display = inner ? 'none' : '';
   $('page').style.display = inner ? 'block' : 'none';
   if (p) renderProduct(p);
   else if (type === 'sets') renderSets();
+  else if (type === 'terms') $('page').innerHTML = `<div class="wrap"><a class="textlink" href="#home">→ خانه</a><h2>شرایط ارسال و تعویض</h2><p class="desc">${esc(DATA.settings.terms || DEFAULT_TERMS)}</p></div>`;
   else if (inner) $('page').innerHTML = `<div class="wrap"><a class="textlink" href="#categories">→ همه دسته‌ها</a><h2>${catName(id)}</h2><div class="product-grid">${grid(DATA.products.filter(x => x.cat === id))}</div></div>`;
   if (scroll) { if (inner) window.scrollTo({ top: 0, behavior: 'instant' }); else if (type) document.getElementById(type)?.scrollIntoView(); }
 }
@@ -127,7 +128,7 @@ function apply() {
   renderHome(); render();
 }
 
-$('q').addEventListener('input', () => { if (location.hash.match(/^#([cp]\/|sets)/)) location.hash = 'new'; renderHome(); $('new').scrollIntoView(); });
+$('q').addEventListener('input', () => { if (location.hash.match(/^#([cp]\/|sets|terms)/)) location.hash = 'new'; renderHome(); $('new').scrollIntoView(); });
 $('ship').addEventListener('change', render);
 $('order').addEventListener('submit', e => {
   e.preventDefault(); if (!cart.length) return;
