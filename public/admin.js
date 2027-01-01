@@ -161,10 +161,12 @@ async function loadOrders() {
   } catch (err) { say(err.message); }
 }
 $('loadorders').onclick = loadOrders;
-$('tg').onclick = async () => {
+async function connect(channel, title) {
   try {
-    const chat = await api('/api/telegram/find', 'POST');
-    if (!confirm('نوتیف‌ها برای «' + chat.name + '» فرستاده شود؟')) return;
-    await api('/api/telegram/save', 'POST', JSON.stringify({ id: chat.id })); say('تلگرام وصل شد');
+    const chat = await api(`/api/${channel}/find`, 'POST');
+    if (!confirm(`نوتیف‌های ${title} برای «${chat.name}» فرستاده شود؟`)) return;
+    await api(`/api/${channel}/save`, 'POST', JSON.stringify({ id: chat.id })); say(title + ' وصل شد');
   } catch (err) { say(err.message); }
-};
+}
+$('tg').onclick = () => connect('telegram', 'تلگرام');
+$('bale').onclick = () => connect('bale', 'بله');

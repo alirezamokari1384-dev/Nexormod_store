@@ -8,16 +8,28 @@ async function isAdmin(request, env) {
   return a.reduce((diff, v, i) => diff | (v ^ b[i]), 0) === 0;
 }
 
-const telegram = async (env, method, body) => {
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(8000) });
+// API بله با تلگرام سازگار است
+const CHANNELS = {
+  telegram: { title: 'تلگرام', base: 'https://api.telegram.org', token: 'TELEGRAM_BOT_TOKEN', key: 'tg-chat' },
+  bale: { title: 'بله', base: 'https://tapi.bale.ai', token: 'BALE_BOT_TOKEN', key: 'bale-chat' },
+};
+const bot = async (env, ch, method, body) => {
+  const r = await fetch(`${ch.base}/bot${env[ch.token]}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(8000) });
   const d = await r.json();
-  if (!d.ok) throw new Error(d.description || 'telegram error');
+  if (!d.ok) throw new Error(d.description || 'bot error');
   return d.result;
 };
 async function notifyOwner(env, text) {
-  const chat = await env.STORE.get('tg-chat');
-  if (!env.TELEGRAM_BOT_TOKEN || !chat) return false;
-  try { await telegram(env, 'sendMessage', { chat_id: chat, text: text.slice(0, 4000) }); return true; } catch { return false; }
+  const sent = await Promise.all(Object.values(CHANNELS).map(async ch => {
+    if (!env[ch.token]) return false;
+    try {
+      const chat = await env.STORE.get(ch.key);
+      if (!chat) return false;
+      await bot(env, ch, 'sendMessage', { chat_id: chat, text: text.slice(0, 4000) });
+      return true;
+    } catch { return false; }
+  }));
+  return sent.some(Boolean);
 }
 
 // محدودیت ساده برای جلوگیری از ثبت سفارش پشت سر هم
@@ -114,23 +126,23 @@ export default {
       await env.STORE.delete(key);
       return json({ ok: true });
     }
-    if (pathname.startsWith('/api/telegram/') && method === 'POST') {
-      if (!env.TELEGRAM_BOT_TOKEN) return json({ error: 'TELEGRAM_BOT_TOKEN هنوز در Cloudflare تنظیم نشده است' }, 503);
+    const m = pathname.match(/^\/api\/(telegram|bale)\/(find|save)$/);
+    if (m && method === 'POST') {
+      const ch = CHANNELS[m[1]];
+      if (!env[ch.token]) return json({ error: ch.token + ' هنوز در Cloudflare تنظیم نشده است' }, 503);
       try {
-        if (pathname === '/api/telegram/find') {
-          const updates = await telegram(env, 'getUpdates');
+        if (m[2] === 'find') {
+          const updates = await bot(env, ch, 'getUpdates');
           const chat = updates.map(u => u.message?.chat).filter(c => c?.type === 'private').pop();
-          if (!chat) return json({ error: 'اول در تلگرام به ربات خودتان Start بزنید' }, 404);
-          return json({ id: chat.id, name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') });
+          if (!chat) return json({ error: `اول در ${ch.title} به ربات خودتان Start بزنید و یک پیام بفرستید` }, 404);
+          return json({ id: chat.id, name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.username || String(chat.id) });
         }
-        if (pathname === '/api/telegram/save') {
-          const { id } = await request.json();
-          if (!Number.isInteger(id)) return json({ error: 'نامعتبر' }, 400);
-          await env.STORE.put('tg-chat', String(id));
-          await telegram(env, 'sendMessage', { chat_id: id, text: '✅ نوتیف سفارش‌های NEXORMODE فعال شد.' });
-          return json({ ok: true });
-        }
-      } catch { return json({ error: 'ارتباط با تلگرام ناموفق بود؛ توکن ربات را بررسی کنید' }, 502); }
+        const { id } = await request.json();
+        if (!Number.isInteger(id)) return json({ error: 'نامعتبر' }, 400);
+        await bot(env, ch, 'sendMessage', { chat_id: id, text: '✅ نوتیف سفارش‌های NEXORMODE فعال شد.' });
+        await env.STORE.put(ch.key, String(id));
+        return json({ ok: true });
+      } catch { return json({ error: `ارتباط با ${ch.title} ناموفق بود؛ توکن ربات را بررسی کنید` }, 502); }
     }
 
     return json({ error: 'not found' }, 404);
